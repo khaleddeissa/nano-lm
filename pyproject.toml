@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nano-lm"
+version = "0.1.0"
+description = "A tiny, readable LLM that mimics modern (Llama/Qwen-style) architectures: thinking, tool calling, streaming, prompt caching. Built for learning."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.2",
+    "numpy",
+    "tokenizers>=0.19",
+    "safetensors",
+    "huggingface_hub>=0.23",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+data = ["datasets>=2.19", "kaggle"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
