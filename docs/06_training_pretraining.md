@@ -22,7 +22,7 @@ We want ~131k tokens per optimizer step but a T4 can only hold a few sequences. 
 passes and **sums gradients** before one optimizer update:
 
 ```
-global batch = micro_batch × grad_accum × n_gpus = 2 × 16 × 2 = 64 sequences = 64 × 2048 = 131,072 tokens/step
+global batch = micro_batch × grad_accum × n_gpus = 4 × 8 × 2 = 64 sequences = 64 × 2048 = 131,072 tokens/step
 steps for 300M tokens = 300e6 / 131,072 ≈ 2,288
 ```
 Each loss is divided by `grad_accum` so the sum equals the average over the global batch. (`trainer.py`)
@@ -63,7 +63,15 @@ step 120/2288 | loss=5.4120 | tok/s=14800 | lr=6.00e-04 | gnorm=0.71
 * loss starts at ≈ 10.4 (= ln 32000), falls fast to ~6, then slowly. Ending around 3.3–3.8 is typical for this budget.
 * `val_loss` ≈ train loss means no over-fitting (we see each token < 1 time).
 * `gnorm` spikes ≫ 5 or `loss=nan` → lower the LR.
-* `tok/s` is total across both GPUs. My *estimate* is 10–20k on 2×T4 (I could not run on T4 hardware here); the log tells you the truth.
+* `tok/s` is total across both GPUs. In the completed Kaggle run it varied during startup, then generally reached about 20–22k tokens/s.
+
+## Recorded nano-100m run
+
+The final 2×T4 run completed **2,288 steps** and processed the configured **300M tokens**. Final training loss was **3.3312**; the last recorded
+validation loss was **3.2419 at step 2,250**. Validation uses up to 20 batches, so this value is a sample estimate rather than a full pass over the
+validation file.
+
+![nano-100m pre-training training and validation loss](results/nano_100m_pretraining_loss.png)
 
 ## Scale reality check
 | | tokens seen | tokens/param |

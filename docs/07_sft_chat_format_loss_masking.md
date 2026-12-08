@@ -72,3 +72,11 @@ tools does not mean *using* them.
 LR 2e-4 (lower than pre-training: we are adjusting, not building), 3 epochs, 100 warm-up steps, no weight decay, global batch
 2 × 2 GPUs × 8 = 32 conversations. SFT on a model this small mostly teaches **format and behaviour**; knowledge comes from
 pre-training.
+
+## Recorded nano-100m run
+
+The Kaggle run completed **20,739 optimizer steps** (three epochs over 221,234 training conversations). Final training loss was **0.6128**;
+the last recorded validation loss was **0.6421 at step 20,500**. Validation uses up to 20 batches. Because only assistant targets contribute to
+SFT loss, these values should not be compared directly with pre-training loss.
+
+![nano-100m SFT training and validation loss](results/nano_100m_sft_loss.png)
