@@ -21,6 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 data = ["datasets>=2.19", "kaggle"]
 dev = ["pytest"]
+search = ["ddgs>=9.0,<10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

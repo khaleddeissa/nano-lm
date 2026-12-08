@@ -106,6 +106,23 @@ def roll_dice(sides: int = 6) -> int:
 ```
 More: `examples/quickstart.py`, `examples/custom_tool.py`, interactive `python -m scripts.chat`.
 
+### Enable live web search
+
+Install the optional search dependency, then use `web_search_registry()` to give an agent the live `web_search` tool:
+
+```bash
+pip install -e ".[search]"
+```
+
+```python
+from nano_lm.tools import web_search_registry
+
+registry = web_search_registry()
+agent = NanoAgent(engine, registry)
+```
+
+The existing `demo_registry()` keeps its deterministic, offline search tool for demos and evaluation.
+
 ## Project layout
 
 ```
