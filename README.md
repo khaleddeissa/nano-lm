@@ -200,6 +200,10 @@ Start with **[docs/00_overview.md](docs/00_overview.md)**.
 | 14  | [Glossary & next steps](docs/14_glossary_and_next_steps.md)               | 14 ideas for extending the project                                                      |
 | 15  | [Answer quality](docs/15_answer_quality.md)                               | why tiny models babble, how nano-lm prevents it, the evaluation suite, measured results |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, tests, notebook-output guidance, and pull request expectations.
+
 ## Credits
 
 Design follows the public recipes of Llama 3, Qwen 3, SmolLM2 and nanoGPT. Datasets: FineWeb, Cosmopedia, FineMath, SmolTalk
