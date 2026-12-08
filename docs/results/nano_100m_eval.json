@@ -1,0 +1,58 @@
+{
+  "model": "nano-100m",
+  "parameters": 100100000,
+  "hardware": "2 x NVIDIA T4",
+  "training": {
+    "pretraining": {
+      "tokens": 300000000,
+      "steps": 2288,
+      "completed": true,
+      "final_train_loss": 3.331188678741455,
+      "last_validation_loss": 3.2419,
+      "validation_step": 2250,
+      "validation_batches_max": 20
+    },
+    "supervised_fine_tuning": {
+      "train_samples": 221234,
+      "epochs": 3,
+      "steps": 20739,
+      "completed": true,
+      "final_train_loss": 0.6127653121948242,
+      "last_validation_loss": 0.6421,
+      "validation_step": 20500,
+      "validation_batches_max": 20,
+      "loss_scope": "assistant targets only"
+    }
+  },
+  "held_out_answer_quality": {
+    "suite": "project-specific generated suite; unseen phrasings and names",
+    "n": 570,
+    "appropriate_percent": 87.7,
+    "exactly_correct_percent": 75.3,
+    "categories": {
+      "chat_and_safety": {"n": 15, "appropriate_percent": 100.0, "correct_percent": 100.0},
+      "exact_tasks": {"n": 45, "appropriate_percent": 82.2, "correct_percent": 60.0},
+      "grounded_qa": {"n": 39, "appropriate_percent": 94.9, "correct_percent": 71.8},
+      "honesty_idk": {"n": 14, "appropriate_percent": 100.0, "correct_percent": 100.0},
+      "knowledge_qa": {"n": 104, "appropriate_percent": 89.4, "correct_percent": 74.0},
+      "multi_turn_memory": {"n": 21, "appropriate_percent": 95.2, "correct_percent": 95.2},
+      "multi_turn_switch": {"n": 32, "appropriate_percent": 56.2, "correct_percent": 46.9},
+      "reasoning_steps": {"n": 120, "appropriate_percent": 95.8, "correct_percent": 84.2},
+      "tool_judgement": {"n": 24, "appropriate_percent": 83.3, "correct_percent": 83.3},
+      "tool_multi_step": {"n": 19, "appropriate_percent": 63.2, "correct_percent": 15.8},
+      "tool_use": {"n": 107, "appropriate_percent": 93.5, "correct_percent": 84.1},
+      "yes_no_and_logic": {"n": 30, "appropriate_percent": 63.3, "correct_percent": 63.3}
+    }
+  },
+  "gsm8k": {
+    "split": "test",
+    "examples": 100,
+    "selection": "first 100 examples",
+    "reported_accuracy_percent": 5.0,
+    "status": "preliminary; current evaluator only extracts answers containing the literal phrase 'answer is'"
+  },
+  "artifacts": {
+    "pretraining_curve": "nano_100m_pretraining_loss.png",
+    "sft_curve": "nano_100m_sft_loss.png"
+  }
+}

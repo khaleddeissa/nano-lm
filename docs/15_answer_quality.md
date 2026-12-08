@@ -27,73 +27,94 @@ know, calls tools sensibly — and does **not** produce unrelated word salad. Fa
 Categories: `knowledge_qa`, `yes_no_and_logic`, `grounded_qa`, `honesty_idk`, `multi_turn_memory`, `exact_tasks`, `chat_and_safety`,
 `tool_use`, `tool_multi_step`, `tool_judgement`, `reasoning_steps`.
 
-## Measured results (read the scope!)
-Validated on **`nano-mini` (2.5M parameters), trained from scratch on one CPU core** in this repo's sandbox: ~4,300 optimizer steps in three
-phases (≈ 45M tokens), **no web pretraining**, offline synthetic SFT data only. Held-out suite, n = 240
-(`docs/results/nano_mini_cpu_eval.json`; categories have only 5–50 questions, so treat each number as ±10 points):
+## Final nano-100m run
 
-| category | appropriate | correct |
-|---|---|---|
+The saved Kaggle notebook output records a completed run on **2× NVIDIA T4**: 300M pre-training tokens, followed by three SFT epochs over 221,234
+training conversations. The final checkpoint was `sft/model_fp16.safetensors`.
+
+| Stage | Steps | Final training loss | Last validation loss |
+|---|---:|---:|---:|
+| Pre-training | 2,288 / 2,288 | 3.3312 | 3.2419 at step 2,250 |
+| SFT | 20,739 / 20,739 | 0.6128 | 0.6421 at step 20,500 |
+
+Validation loss is estimated over up to 20 batches. SFT loss covers assistant targets only and is not directly comparable to pre-training loss.
+
+![nano-100m pre-training loss curve](results/nano_100m_pretraining_loss.png)
+
+![nano-100m SFT loss curve](results/nano_100m_sft_loss.png)
+
+## Held-out answer-quality suite
+
+The notebook evaluated **570 generated held-out cases** with unseen question phrasings and names. “Appropriate” measures whether an answer is on-topic
+and has the right form; “correct” checks the expected answer or tool arguments exactly. This is a project-specific generated suite, not a standard
+public benchmark. The collected run metrics are also available as [JSON](results/nano_100m_eval.json).
+
+| Category | n | Appropriate | Exactly correct |
+|---|---:|---:|---:|
+| chat_and_safety | 15 | 100.0% | 100.0% |
+| exact_tasks | 45 | 82.2% | 60.0% |
+| grounded_qa | 39 | 94.9% | 71.8% |
+| honesty_idk | 14 | 100.0% | 100.0% |
+| knowledge_qa | 104 | 89.4% | 74.0% |
+| multi_turn_memory | 21 | 95.2% | 95.2% |
+| multi_turn_switch | 32 | 56.2% | 46.9% |
+| reasoning_steps | 120 | 95.8% | 84.2% |
+| tool_judgement | 24 | 83.3% | 83.3% |
+| tool_multi_step | 19 | 63.2% | 15.8% |
+| tool_use | 107 | 93.5% | 84.1% |
+| yes_no_and_logic | 30 | 63.3% | 63.3% |
+| **Overall** | **570** | **87.7%** | **75.3%** |
+
+The run clears the notebook’s target for overall appropriateness (≥85%), honesty and chat/safety (≥95%), and single-call tool-use appropriateness
+(≥90%). The weakest areas are exact tool arguments in multi-step calls (15.8% correct), topic switches across turns (46.9%), and yes/no logic
+(63.3%). Small category sample sizes make those percentages noisy.
+
+Observed failures illustrate these limits: `9234 - 2205` was answered as `6129` instead of `7029`; a weather request for Lima and Oslo triggered a
+call for Rome; and a multi-turn weather check for Cairo repeated the earlier Paris answer. The notebook smoke checks also showed correct calculator
+and capital-of-Japan responses, but did not pass every prompt.
+
+### GSM8K result and scoring caveat
+
+The notebook reported **5.0% accuracy on the first 100 examples of the GSM8K test split**. This score is preliminary: `scripts/evaluate.py` only
+extracts a number when the model’s final text contains the literal phrase `answer is`. Correct answers in other formats can be missed. Re-score with
+a robust numeric-answer extractor before treating this as a benchmark result.
+
+## Separate nano-mini baseline
+
+An earlier **2.5M-parameter `nano-mini`** run from scratch on one CPU core scored 66% appropriate / 43% exactly correct on a different 240-case
+held-out suite. It is a historical small-model baseline, not a result for `nano-100m` and not directly comparable to the 570-case suite above.
+
+| nano-mini category | appropriate | correct |
+|---|---:|---:|
 | chat_and_safety | 100% | 100% |
-| honesty_idk (made-up names, unknowables) | 100% | 100% |
-| tool_judgement (when *not* to call) | 83% | 83% |
+| honesty_idk | 100% | 100% |
+| tool_judgement | 83% | 83% |
 | reasoning_steps | 80% | 40% |
 | grounded_qa | 77% | 32% |
 | multi_turn_memory | 75% | 75% |
 | knowledge_qa | 64% | 45% |
-| tool_use (single call) | 63% | 43% |
+| tool_use | 63% | 43% |
 | tool_multi_step | 60% | 0% |
-| exact_tasks (letters, parity, sums…) | 53% | 21% |
-| multi_turn_switch (long chats that change topic) | 38% | 19% |
+| exact_tasks | 53% | 21% |
+| multi_turn_switch | 38% | 19% |
 | yes_no_and_logic | 31% | 15% |
 | **overall** | **66%** | **43%** |
 
-An earlier checkpoint on a *different, smaller* suite scored 73% / 48% — the gap is mostly the harder new `multi_turn_switch` category and sampling
-noise, not a regression you should read anything into. Learning curve of *correct*: 16% → 32% → 43–48% over training.
+The repository’s unit tests validate code paths such as tensor shapes, tokenizer/template behavior, tool safety, and exact checkpoint resume. They are
+separate from the model-quality evaluation above; the Kaggle notebook run did not execute the unit-test suite.
 
-**Live transcript of the final toy model** (new default decoding; `h` = one growing conversation, no tools for the first block):
-```
-you> Hello!                              nano> Hello! I'm Nano. How can I help you today?
-you> What is the capital of Japan?       nano> Tokyo is the capital of Japan.
-you> And Italy?                          nano> Rome is the capital of Italy.
-you> What is the capital of Zorbania?    nano> I'm not familiar with a country called Zorbania, so I can't tell you its capital.
-you> Is a penguin a bird?                nano> Yes, a penguin is a bird.
-you> My name is Rami.                    nano> Red is a bird.                       <-- inappropriate
-you> How many sides does a hexagon have? nano> A hexagon has 6 sides.
-you> What's my name?                     nano> Your name is Ali.                    <-- wrong
-with tools:
-you> What is 345 * 12?                   nano> The answer is 4140.   [calculator({'expression': '345*12'})]   <-- correct
-you> What's the weather in Paris?        nano> The answer is in Paris right now: sale price is xanderroz question directly.   <-- gibberish
-you> Who invented the telephone?         nano> Alexander Graham Bell is credited with in Europe.                 <-- right name, garbled tail
-```
-An *earlier* checkpoint of the same model derailed completely in this conversation (answering every question with a capital city). That was a data
-problem — it had only seen 1–2-turn chats — and is why `conv_mixed` / `conv_memory_far` (3–5 unrelated questions per chat) and the
-`multi_turn_switch` evaluation category exist now.
+## Reproduce the 100M evaluation
 
-**What this does and does not show.**
-* ✔ The data + loss masking + template + agent + tool + evaluation chain works end to end. A 2.5M-parameter model on one CPU already: greets,
-  answers basic factual questions in complete sentences, declines made-up questions, tracks a topic across turns, calls the calculator with
-  correct arguments.
-* ✘ It is **not reliably good**. About a third of replies are off-topic or garbled, name recall across unrelated turns is weak, and several
-  categories are below 50% correct. Capacity (2.5M parameters, ~45M training tokens) is the limit; more data variety fixed *specific* failures
-  but cannot make a model this small robust.
-* ✘ It is **not a measurement of the 100M model trained on Kaggle** (40× the parameters, ~100× the compute, real web pretraining, ~215k SFT
-  samples). I expect that model to be clearly better — but that is an expectation, not a result. **Run the evaluation after training** and
-  judge by the table above.
-
-## Your quality gate after Kaggle training
 ```bash
-python -m scripts.evaluate --checkpoint checkpoints/sft/model_fp16.safetensors --tokenizer data/tokenizer.json
+python -m scripts.evaluate \
+  --checkpoint checkpoints/sft/model_fp16.safetensors \
+  --tokenizer data/tokenizer.json \
+  --n_skills 300 --n_tools 150 --n_reasoning 120 --gsm8k_n 100 \
+  --out eval_results.json
 ```
-The notebook runs it for you and prints sample transcripts (✔ correct, ~ appropriate but wrong, ✘ inappropriate). Suggested bar for "it works":
-overall *appropriate* ≥ 85%, `honesty_idk` and `chat_and_safety` ≥ 95%, `tool_use` appropriate ≥ 90%.
-If a category is low:
-| symptom | try |
-|---|---|
-| everything low, loss high | pre-training under-trained: raise `TOTAL_TOKENS`; check `val_loss` (< 4.0 is healthy) |
-| right template, wrong values (copying) | more SFT epochs (`SFT_EPOCHS=4`), more `--skills`/`--synthetic_tools`; greedy decoding for tools |
-| gibberish on open chat | raise `--skills`, lower `--smol_smoltalk`; keep temperature ≤ 0.3 |
-| wrong tool / bad JSON | more `--synthetic_tools`, fewer distractor tools (`--tool_max_distractors 1`) |
+
+The generated suite is deterministic for its configured seed. The notebook prints sample transcripts (✔ correct, ~ appropriate but wrong, ✘
+inappropriate); inspect those examples as well as the aggregate percentages.
 
 ## Reproduce the toy run on a laptop CPU
 ```bash

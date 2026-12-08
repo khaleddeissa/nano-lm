@@ -33,18 +33,38 @@ It includes a KV cache, prompt caching, and a multi-GPU training pipeline for **
 > far too little training data for a 1B model. The notebook therefore trains `nano-100m`. The same code scales up on bigger hardware
 > ([docs/12](docs/12_distributed_training_kaggle_t4.md) shows the arithmetic).
 >
-> **Honest note on quality.** The goal is a model whose answers are *appropriate* — on-topic, the right kind of answer, honest when unsure —
-> not one that is always right. I validated the *recipe* on a 2.5M-parameter model trained from scratch on one CPU core: on **held-out** questions
-> (unseen wording and names) it scored **66% appropriate / 43% exactly correct**. It greets, answers basic facts in full sentences, declines made-up
-> questions, tracks a topic across turns and calls the calculator correctly — but roughly a third of its replies were still off-topic or garbled
-> ([docs/15](docs/15_answer_quality.md) has the table and a real transcript, failures included).
-> I could **not** run the 100M model here, so its quality is unmeasured: run `scripts.evaluate` after training — the notebook does and prints sample
-> transcripts.
+> The completed `nano-100m` run and its measured evaluation are summarized below. The smaller `nano-mini` baseline is documented separately in
+> [docs/15](docs/15_answer_quality.md); its scores are not used as results for `nano-100m`.
+
+## nano-100m training and evaluation results
+
+The Kaggle run completed pre-training (300M tokens) and all three SFT epochs on 2× NVIDIA T4 GPUs. The curves below are from the final notebook run;
+the full evaluation breakdown and scoring caveats are in [docs/15](docs/15_answer_quality.md).
+The recorded metrics are also available as [JSON](docs/results/nano_100m_eval.json).
+
+| Stage | Completed | Final train loss | Last validation loss |
+|---|---:|---:|---:|
+| Pre-training | 2,288 / 2,288 steps · 300M tokens | 3.3312 | 3.2419 at step 2,250 |
+| SFT | 20,739 / 20,739 steps · 3 epochs | 0.6128 | 0.6421 at step 20,500 |
+
+Validation losses are estimates over up to 20 batches. SFT loss is computed only on assistant targets, so its values are not directly comparable to pre-training loss.
+
+### Pre-training loss
+
+![nano-100m pre-training training and validation loss](docs/results/nano_100m_pretraining_loss.png)
+
+### SFT loss
+
+![nano-100m SFT training and validation loss](docs/results/nano_100m_sft_loss.png)
+
+On the generated held-out quality suite, the model scored **87.7% appropriate** and **75.3% exactly correct** across 570 cases. The current evaluation
+script reported **5% accuracy on the first 100 GSM8K test examples**; its answer parser only recognizes answers containing “answer is”, so treat that
+GSM8K figure as preliminary. See [the full results and limitations](docs/15_answer_quality.md).
 
 ## Quick start (no GPU needed)
 
 ```bash
-git clone https://github.com/Khaledayman9/nano-lm.git && cd nano-lm
+git clone https://github.com/khaleddeissa/nano-lm.git && cd nano-lm
 pip install -e ".[dev]"
 pytest -q                          # 68 tests, ~20 s on CPU
 python -m scripts.count_params     # all presets
@@ -143,7 +163,7 @@ nano-lm/
 ├── notebooks/       nano-lm-1-dataset.ipynb · nano-lm-2-training.ipynb
 ├── examples/        quickstart · custom_tool
 ├── tests/           68 tests
-└── docs/            15 explanatory documents (+ measured results in docs/results/)
+└── docs/            technical docs, measured results, charts, and a copy-ready Hugging Face model card
 ```
 
 ## Documentation
@@ -172,4 +192,4 @@ Start with **[docs/00_overview.md](docs/00_overview.md)**.
 Design follows the public recipes of Llama 3, Qwen 3, SmolLM2 and nanoGPT. Datasets: FineWeb, Cosmopedia, FineMath, SmolTalk
 (Hugging Face), MetaMathQA, GSM8K — check each dataset card for its license.
 
-MIT licensed.
+Licensed under Apache-2.0. See [LICENSE](LICENSE).
