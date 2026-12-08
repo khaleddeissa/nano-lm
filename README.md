@@ -83,9 +83,9 @@ python -m scripts.evaluate --checkpoint checkpoints/mini/model_fp16.safetensors 
 
 ## Train it on Kaggle (2× T4) — three steps
 
-1. **`notebooks/nano-lm-1-dataset.ipynb`** (CPU, internet on): trains the tokenizer, streams & tokenizes ~300M pre-training tokens,
+1. **[`notebooks/nano-lm-1-dataset.ipynb`](notebooks/nano-lm-1-dataset.ipynb)** (CPU, internet on): trains the tokenizer, streams & tokenizes ~300M pre-training tokens,
    builds the SFT corpus, and publishes everything as a Kaggle Dataset.
-2. **`notebooks/nano-lm-2-training.ipynb`** (accelerator **GPU T4 x2**, internet on, attach the dataset): pre-training → SFT → tests.
+2. **[`notebooks/nano-lm-2-training.ipynb`](notebooks/nano-lm-2-training.ipynb)** (accelerator **GPU T4 x2**, internet on, attach the dataset): pre-training → SFT → tests.
    Checkpoints go to your Hugging Face repo as it trains; if the 12-hour session ends, run the same cell in a new session and it
    **resumes exactly** from the Hub.
 3. Chat with it locally:
@@ -93,6 +93,8 @@ python -m scripts.evaluate --checkpoint checkpoints/mini/model_fp16.safetensors 
    python -m scripts.hub_sync download --repo YOUR_USER/nano-lm --stage sft --fp16 --out artifacts
    python -m scripts.chat --checkpoint artifacts/sft/model_fp16.safetensors --tokenizer artifacts/tokenizer.json
    ```
+
+For full setup instructions and details on dataset preparation, training settings, checkpoint syncing, and evaluation, see the linked notebooks above.
 
 Secrets are read from Kaggle Secrets (`HF_TOKEN`, `KAGGLE_USERNAME`, `KAGGLE_KEY`, optional `GITHUB_TOKEN`) or typed in with `getpass`.
 Set `HF_REPO_ID` (and the GitHub repo URL) at the top of the notebooks.
