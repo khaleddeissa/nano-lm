@@ -1,0 +1,21 @@
+*.ipynb  text eol=lf linguist-language=Python
+# Normalize text files consistently across operating systems.
+* text=auto
+# Keep source, documentation, configuration, and notebook files on LF endings.
+*.py     text eol=lf
+*.sh     text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.toml   text eol=lf
+*.json   text eol=lf
+# Mark common binary assets and model/data artifacts as binary.
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.pdf          binary
+*.bin          binary
+*.pt           binary
+*.safetensors  binary
+*.zip          binary
