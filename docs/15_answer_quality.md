@@ -30,7 +30,7 @@ Categories: `knowledge_qa`, `yes_no_and_logic`, `grounded_qa`, `honesty_idk`, `m
 ## Final nano-100m run
 
 The saved Kaggle notebook output records a completed run on **2× NVIDIA T4**: 300M pre-training tokens, followed by three SFT epochs over 221,234
-training conversations. The final checkpoint was `sft/model_fp16.safetensors`.
+training conversations. The final checkpoint, `sft/model_fp16.safetensors`, is in the private [Hugging Face model repository](https://huggingface.co/khaledeissa/nano-lm).
 
 | Stage | Steps | Final training loss | Last validation loss |
 |---|---:|---:|---:|

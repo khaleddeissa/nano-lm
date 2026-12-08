@@ -1,5 +1,5 @@
 """nano-lm: a tiny, readable LLM that mimics modern architectures. Built for learning."""
-from .agent import AgentEvent, AgentInput, AgentOutput, NanoAgent, Usage
+from .agent import AgentEvent, AgentInput, AgentOutput, HistoryCompactor, NanoAgent, Usage
 from .chat import Message, ToolCall
 from .config import ModelConfig, get_config
 from .inference import NanoEngine, PromptCache, SamplingParams
@@ -13,6 +13,7 @@ __all__ = [
     "AgentEvent",
     "AgentInput",
     "AgentOutput",
+    "HistoryCompactor",
     "Message",
     "ModelConfig",
     "NanoAgent",

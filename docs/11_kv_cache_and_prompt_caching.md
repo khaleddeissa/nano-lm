@@ -21,7 +21,7 @@ as one full forward pass (to 1e-4).
 
 ## Prompt caching: reuse across requests
 In an agent, consecutive requests share a long prefix: the system prompt + tool schemas (≈ 700+ tokens with several tools), the
-earlier chat turns, and — in a tool loop — the whole previous round. The K/V of that prefix is **already computed**; only the new
+earlier chat turns (or the compacted history note used by the CLI), and — in a tool loop — the whole previous round. The K/V of that prefix is **already computed**; only the new
 suffix needs a forward pass.
 
 `PromptCache` (an LRU of up to 8 entries) stores `(token_ids, K, V)` snapshots:

@@ -59,6 +59,43 @@ Events: `thinking`, `text`, `tool_call`, `tool_result`, `done` (carries the fina
 Leading whitespace of each segment (the `\n` after `<think>`) is stripped so deltas start cleanly.
 Text deltas go through `StreamDecoder` so a multi-byte character is never printed half-way.
 
+## Host-side history compaction
+
+The model context is 2,048 tokens. `NanoAgent` alone handles overflow by dropping the oldest turns while preserving the system message.
+The interactive CLI uses `HistoryCompactor` before each request: when needed, it summarizes older complete turns with the loaded model,
+keeps the newest turns verbatim where possible, and includes a bounded memory note in the next prompt. Summarization is an internal host
+operation and is never registered in `ToolRegistry`. The summary is approximate; recent turns remain verbatim, and the current process
+keeps the summary only in memory.
+
+The CLI enables this by default. `/memory` displays the note; `/reset` clears both chat history and the note. Use
+`--no_history_summary` to return to simple oldest-turn dropping, `--keep_recent_turns` to change how many recent complete turns are
+protected, and `--history_summary_tokens` to set the memory-note limit.
+
+Library callers can reuse a `HistoryCompactor` instance across turns:
+
+```python
+from nano_lm import AgentInput, HistoryCompactor, Message, NanoAgent, NanoEngine, SamplingParams, demo_registry
+
+engine = NanoEngine.from_checkpoint("artifacts/sft/model_fp16.safetensors", "artifacts/tokenizer.json")
+registry = demo_registry()
+agent = NanoAgent(engine, registry)
+sampling = SamplingParams(max_new_tokens=256)
+memory = HistoryCompactor(engine, keep_recent_turns=4, max_summary_tokens=128)
+history = [Message.system("You are a helpful assistant.")]
+
+history.append(Message.user("My name is Sam and I prefer concise answers."))
+context = memory.prepare(history, tools=registry, thinking=False, max_new_tokens=256)
+out = agent.run(AgentInput(context, thinking=False, sampling=sampling))
+history.extend(out.new_messages)
+
+# Reuse the same `memory` and `history` lists for later turns.
+print(memory.summary)  # or call memory.reset() with history reset for a new chat
+```
+
+Compaction runs only when the prompt approaches the context budget. It uses the same model for a short internal summary pass, so it adds
+latency only when older turns need to be compacted. The summary can omit or distort details; use it for conversational continuity, not as
+a record of truth.
+
 ```python
 for ev in agent.run_stream(AgentInput([Message.user("What is 17 * 23?")])):
     if ev.type == "thinking": print(ev.text, end="")     # e.g. dim grey in a UI
