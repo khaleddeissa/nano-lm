@@ -17,7 +17,7 @@ building blocks of today's large assistants (Llama 3, Qwen 3, SmolLM, and — in
 | Chat roles (system/user/assistant/tool) | ✔ | `chat/` | [07](07_sft_chat_format_loss_masking.md) |
 | "Thinking" before answering | o1/R1/Qwen3/Claude | `<think>…</think>`, `/think` | [08](08_reasoning_thinking.md) |
 | Tool calling + agent loop | ✔ | `tools/`, `agent/` | [09](09_tool_calling.md) |
-| Sampling, streaming | ✔ | `inference/` | [10](10_inference_sampling_streaming.md) |
+| Sampling, streaming, host-side history compaction | ✔ | `inference/`, `agent/history.py` | [10](10_inference_sampling_streaming.md) |
 | KV cache + prompt caching | ✔ | `model/kv_cache.py`, `inference/prompt_cache.py` | [11](11_kv_cache_and_prompt_caching.md) |
 | Multi-GPU training, resumable runs | ✔ | `training/` | [12](12_distributed_training_kaggle_t4.md) |
 | Sensible, honest answers from a tiny model + how to measure it | ✔ | `data/synthetic_qa.py`, `evaluation/` | [15](15_answer_quality.md) |
@@ -52,7 +52,7 @@ src/nano_lm/
   tools/       ToolRegistry, builtin tools (calculator…), demo tools
   inference/   sampling, prompt cache, engine (prefill/decode, thinking budget, loop guard)
   evaluation/  answer-quality suite: held-out questions, 'appropriate' vs 'correct' checks
-  agent/       NanoAgent: the generate → tool → generate loop (stream + non-stream)
+  agent/       NanoAgent loop, host-side HistoryCompactor, stream + non-stream
   data/        dataset loaders, synthetic generators, packed storage, deterministic batchers
   training/    trainer, optimizer + LR schedule, checkpoints, distributed, Hugging Face sync
 scripts/       CLI: train_tokenizer, prepare_*_data, pretrain, sft, evaluate, chat, hub_sync

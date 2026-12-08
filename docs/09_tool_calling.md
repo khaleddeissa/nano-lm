@@ -64,8 +64,9 @@ repeat up to max_tool_rounds + 1 times:
   `{"name": ..., "error": "ZeroDivisionError: division by zero"}` which the model reads and explains (trained: `tool_error` scenario).
 * **Malformed JSON** from the model is recorded in `AgentOutput.warnings`, not executed.
 * `max_tool_rounds` (default 4) stops infinite tool loops → `finish_reason = "max_tool_rounds"`.
-* Context overflow: oldest turns are dropped (system message kept); if there is still no room the engine raises
-  `ContextLengthExceeded` with a clear message (offer fewer tools or shorten the chat).
+* `NanoAgent` by itself drops the oldest turns when context overflows, keeping the system message. The interactive CLI adds
+  `HistoryCompactor`, which summarizes older complete turns before dropping them; it is host-side code, not a registered tool.
+  If even the compacted prompt cannot fit, the engine raises `ContextLengthExceeded` (offer fewer tools or shorten the current turn).
 
 ## 5. Safety notes
 * `calculator` parses the expression with `ast` and allows only numbers and `+ − × ÷ // % **` (exponent ≤ 100). It never calls `eval`.

@@ -66,6 +66,7 @@ notebook trains `nano-100m`. (Verified: both presets build and run a forward pas
   <repo>/pretrain/training_state.pt      optimizer + scaler + step     <repo>/sft/training_state.pt
   <repo>/pretrain/config.json            <repo>/pretrain/model_fp16.safetensors  (written when the stage finishes)
   ```
+  The completed run is hosted at [`khaledeissa/nano-lm`](https://huggingface.co/khaledeissa/nano-lm) (private; repository access is required). Its final SFT inference export is `sft/model_fp16.safetensors`, alongside `tokenizer.json` and the resumable training state.
 * New session → run the same notebook cell → `restore_from_hub()` downloads the checkpoint → the trainer verifies the run
   signature and continues **bit-exactly** at the saved step (`tests/test_training.py::test_resume_is_bit_exact`).
 * **Don't change** `TOTAL_TOKENS`, LR, `SEQ_LEN` or the global batch between sessions: resume will refuse (it protects you from a
