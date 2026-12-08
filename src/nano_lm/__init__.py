@@ -5,7 +5,7 @@ from .config import ModelConfig, get_config
 from .inference import NanoEngine, PromptCache, SamplingParams
 from .model import NanoLM, load_model
 from .tokenizer import NanoTokenizer
-from .tools import ToolRegistry, builtin_registry, demo_registry
+from .tools import ToolRegistry, builtin_registry, demo_registry, web_search_registry
 
 __version__ = "0.1.0"
 
@@ -28,4 +28,5 @@ __all__ = [
     "demo_registry",
     "get_config",
     "load_model",
+    "web_search_registry",
 ]
