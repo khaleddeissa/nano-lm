@@ -56,10 +56,14 @@ src/nano_lm/
   data/        dataset loaders, synthetic generators, packed storage, deterministic batchers
   training/    trainer, optimizer + LR schedule, checkpoints, distributed, Hugging Face sync
 scripts/       CLI: train_tokenizer, prepare_*_data, pretrain, sft, evaluate, chat, hub_sync
-notebooks/     the two Kaggle notebooks (dataset, training)
+notebooks/     Kaggle dataset, training, and GPU inference showcase notebooks
 tests/         68 tests (shapes, KV-cache equivalence, resume bit-exactness, chat template, tools, agent…)
 docs/          you are here
 ```
+
+## Try the model
+
+The [nano-lm-3 inference showcase notebook](../notebooks/nano-lm-3-inference-showcase.ipynb) is a runnable Kaggle GPU walkthrough of regular and streaming inference, thinking, tool calls, and multi-turn conversations. It has been run on Kaggle.
 
 ## Suggested reading order
 1. This file → [05](05_transformer_block_and_model.md) (the whole model on one page).
