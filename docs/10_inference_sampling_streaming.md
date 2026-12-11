@@ -103,6 +103,10 @@ for ev in agent.run_stream(AgentInput([Message.user("What is 17 * 23?")])):
     elif ev.type == "tool_call": print("→", ev.tool_call)
 ```
 
+## Try it on Kaggle
+
+Run the [nano-lm-3 inference showcase notebook](../notebooks/nano-lm-3-inference-showcase.ipynb) to try ordinary inference, token-by-token streaming, thinking, tool calling, and multi-turn chat with GPU acceleration. The notebook has been run on Kaggle.
+
 ## Practical notes
 * On GPU the engine runs the model in **fp16**; on CPU in fp32. (`rope` tables stay fp32, norms compute in fp32.)
 * Generation is single-sequence (batch 1). Production servers batch many requests ("continuous batching") — see possible extensions in [14](14_glossary_and_next_steps.md).

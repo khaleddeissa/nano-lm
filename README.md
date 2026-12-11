@@ -103,6 +103,8 @@ python -m scripts.evaluate --checkpoint checkpoints/mini/model_fp16.safetensors 
 
 For full setup instructions and details on dataset preparation, training settings, checkpoint syncing, and evaluation, see the linked notebooks above.
 
+To explore the trained model interactively on Kaggle, use the [nano-lm-3 inference showcase](notebooks/nano-lm-3-inference-showcase.ipynb). It demonstrates standard and streaming inference, thinking, tool calling, and multi-turn chat on a GPU. The notebook has been run on Kaggle.
+
 Secrets are read from Kaggle Secrets (`HF_TOKEN`, `KAGGLE_USERNAME`, `KAGGLE_KEY`, optional `GITHUB_TOKEN`) or typed in with `getpass`.
 Set `HF_REPO_ID` (and the GitHub repo URL) at the top of the notebooks.
 
@@ -172,7 +174,7 @@ nano-lm/
 │   ├── training/    trainer · optimizer/LR · checkpoints · distributed · Hub sync
 │   └── utils/
 ├── scripts/         train_tokenizer · prepare_*_data · pretrain · sft · evaluate · chat · hub_sync · count_params
-├── notebooks/       nano-lm-1-dataset.ipynb · nano-lm-2-training.ipynb
+├── notebooks/       nano-lm-1-dataset.ipynb · nano-lm-2-training.ipynb · nano-lm-3-inference-showcase.ipynb
 ├── examples/        quickstart · custom_tool
 ├── tests/           68 tests
 └── docs/            technical docs, measured results, charts, and a copy-ready Hugging Face model card
