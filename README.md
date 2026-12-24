@@ -4,6 +4,8 @@
 
 It includes a KV cache, prompt caching, and a multi-GPU training pipeline for **Kaggle's two T4 GPUs**. Checkpoints and model weights are hosted in the [khaledeissa/nano-lm Hugging Face repository](https://huggingface.co/khaledeissa/nano-lm).
 
+For a fun, detailed walkthrough of how nano-lm works, read the [nano-lm blog](https://khaleddeissa.github.io/blogs/nano-lm/).
+
 ## What is inside
 
 |                    |                                                                                                                                                                                                                |
